@@ -1,7 +1,7 @@
 # Nhom12
 # Dự báo lưu lượng giao thông sử dụng học máy
 
-**Nhóm 12 · Dữ liệu PEMS08 · **
+**Nhóm 12 · Dữ liệu PEMS08 · 
 
 [![Mở notebook trên Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/danday05122005-bit/Nhom12/blob/main/Du_bao_luu_luong.ipynb)
 
