@@ -62,7 +62,8 @@ Thư mục dữ liệu trên Colab sẽ là `/content/drive/MyDrive/Do_an_Nhom12
 
 Dashboard cho phép chọn phương pháp, cảm biến và đoạn dữ liệu kiểm tra. **MAE và RMSE trên giao diện** được tính riêng cho đoạn đang xem. Bảng kết quả bên dưới sử dụng toàn bộ tập Test.
 
-<!-- DÁN ẢNH DASHBOARD Ở ĐÂY -->
+
+<img width="1890" height="891" alt="image" src="https://github.com/user-attachments/assets/3e77994f-7f3a-4e5a-8a3c-69c926c85afd" />
 
 ## Quy trình dự báo
 
