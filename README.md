@@ -1,116 +1,109 @@
 # Nhom12
-# DỰ BÁO LƯU LƯỢNG GIAO THÔNG SỬ DỤNG HỌC MÁY
+# Dự báo lưu lượng giao thông sử dụng học máy
 
-**Đề tài:** Dự báo lưu lượng giao thông sử dụng học máy  
-**Nhóm thực hiện:** Nhóm 12  
-**Bộ dữ liệu:** PEMS08
+**Nhóm 12 · Dữ liệu PEMS08 · Dự báo trước 5 phút**
 
----
+[![Mở notebook trên Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/danday05122005-bit/Nhom12/blob/main/Du_bao_luu_luong.ipynb)
 
-## 1. Giới thiệu đề tài
+[Xem notebook trên GitHub](Du_bao_luu_luong.ipynb) · [Tải dữ liệu PEMS08](https://raw.githubusercontent.com/danday05122005-bit/Nhom12/main/PEMS08%20.npz)
 
-Đề tài nghiên cứu và xây dựng mô hình dự báo lưu lượng giao thông sử dụng các phương pháp học máy và học sâu. Hệ thống sử dụng dữ liệu giao thông thực tế từ bộ dữ liệu PEMS08 để phân tích lưu lượng phương tiện tại các cảm biến và dự báo lưu lượng trong 5 phút tiếp theo.
+Nhóm sử dụng lưu lượng trong **12 khoảng đo gần nhất** để dự báo số xe trong **khoảng 5 phút tiếp theo**. Đồ án so sánh năm phương pháp trên cùng tập kiểm tra và cung cấp dashboard để đối chiếu lưu lượng dự báo với số đo thực tế.
 
-Mục tiêu là đánh giá, so sánh hiệu quả của các phương pháp dự báo và xây dựng giao diện trực quan để người dùng có thể thử nghiệm mô hình.
+## Hướng dẫn chạy trên Colab
 
-## 2. Bộ dữ liệu
+### 1. Chuẩn bị dữ liệu
 
-Sử dụng bộ dữ liệu PEMS08 với các đặc điểm:
+1. Bấm **Tải dữ liệu PEMS08** ở đầu trang.
+2. Trong Google Drive, tạo thư mục `Do_an_Nhom12` ngay trong **Drive của tôi**.
+3. Tải file dữ liệu đã tải về lên thư mục đó. File trong repo có tên `PEMS08 .npz` với một dấu cách trước `.npz`. Notebook cũng nhận tên `PEMS08.npz`.
+4. Bấm **Open in Colab** ở đầu README để mở notebook.
 
-- 17.856 mốc thời gian.
-- 170 cảm biến giao thông.
-- Chu kỳ ghi nhận: 5 phút/lần.
-- Dữ liệu đầu vào: lưu lượng phương tiện tại các cảm biến.
+Thư mục dữ liệu trên Colab sẽ là `/content/drive/MyDrive/Do_an_Nhom12`.
 
-Dữ liệu được kiểm tra và tiền xử lý trước khi đưa vào huấn luyện mô hình.
+### 2. Kết nối Drive và chạy notebook
 
-## 3. Phương pháp thực hiện
+1. Trong Colab, bấm **Connect** để kết nối phiên chạy.
+2. **Chạy ô code thứ hai trước**, nhận biết bằng dòng `drive.mount("/content/drive")`. Cấp quyền truy cập Drive khi Colab yêu cầu.
+3. Kiểm tra đầu ra của ô này có dòng `Kích thước dữ liệu lưu lượng: (17856, 170)`.
+4. Chạy lần lượt các ô từ **ô thứ ba trở xuống**. Đếm theo vị trí từ trên xuống, vì số `In [ ]` hiển thị thứ tự thực thi và có thể thay đổi. Ô đầu tiên dùng để liệt kê file trong Drive và có thể bỏ qua.
 
-Nghiên cứu triển khai và so sánh 5 phương pháp:
+| Vị trí trong notebook | Nội dung chạy | Đầu ra để kiểm tra |
+|---|---|---|
+| Ô 2 | Gắn Drive và đọc PEMS08 | Ma trận lưu lượng `(17856, 170)` |
+| Ô 3–6 | Tạo cửa sổ, chia tập, kiểm tra và tạo đặc trưng | 12.487 mẫu Train, 2.678 mẫu Validation, 2.679 mẫu Test |
+| Ô 7–15 | Huấn luyện, dự báo và phân tích kết quả từng phương pháp | Các chỉ số MAE, RMSE và biểu đồ kiểm tra |
+| Ô 16 | Tổng hợp cả năm phương pháp trên Test | Bảng có năm dòng, sắp xếp theo MAE |
+| Ô 17–19 | Cài FastAPI/Uvicorn, mở web và cập nhật dashboard | Trang web có bộ lọc, chỉ số và biểu đồ |
 
-1. **Baseline (Last Value):** Sử dụng giá trị lưu lượng gần nhất làm kết quả dự báo.
-2. **Linear Regression:** Sử dụng hồi quy tuyến tính để tìm mối quan hệ giữa các đặc trưng đầu vào và lưu lượng cần dự báo.
-3. **XGBoost:** Sử dụng mô hình tăng cường gradient trên cây quyết định để dự báo lưu lượng giao thông.
-4. **LSTM:** Sử dụng mạng nơ-ron hồi tiếp có bộ nhớ dài-ngắn hạn để học các phụ thuộc theo thời gian.
-5. **LSTM dự báo mức thay đổi:** Dự báo mức thay đổi lưu lượng so với giá trị gần nhất thay vì dự báo trực tiếp giá trị lưu lượng.
+### 3. Mở và thử dashboard
 
-### Quy trình dự báo
+1. Chạy ô có `%pip -q install fastapi uvicorn`.
+2. Chạy ô kế tiếp có `app = FastAPI(...)`. Colab sẽ mở trang web của phiên chạy.
+3. Chạy **ô cuối cùng** có `@app.get("/api/dashboard")`. Khi thấy dòng **Đã cập nhật dashboard**, quay lại tab web và nhấn **Ctrl+F5**.
+4. Chọn **XGBoost**, **cảm biến 0**, **mốc bắt đầu 0** và **72 mốc hiển thị**, rồi bấm nút dự báo. Dashboard sẽ vẽ hai đường **Số đo thực tế** và **Dự báo**. Di chuột lên biểu đồ để xem giá trị tại từng mốc.
+5. Đổi sang **Lấy mốc gần nhất**, giữ nguyên cảm biến và đoạn xem, rồi so sánh MAE và RMSE của hai phương pháp trên cùng đoạn.
 
-- Sử dụng dữ liệu 12 mốc gần nhất, tương ứng 60 phút.
-- Xây dựng đặc trưng đầu vào cho các mô hình.
-- Huấn luyện và đánh giá mô hình trên tập Train, Validation và Test.
-- Dự báo lưu lượng giao thông tại mốc tiếp theo (5 phút).
-- So sánh kết quả dự báo với lưu lượng thực tế.
+> Trang demo được phục vụ từ phiên Colab đang chạy. Nếu phiên bị ngắt, kết nối lại và chạy lại notebook theo thứ tự trên.
 
-## 4. Kết quả thực nghiệm
+<details>
+<summary>Xử lý lỗi thường gặp</summary>
 
-Sử dụng hai chỉ số đánh giá chính:
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Ô đầu tiên báo không tìm thấy thư mục | Chạy ô thứ hai để gắn Drive trước. |
+| Báo chưa tìm thấy file PEMS08 | Kiểm tra file `.npz` nằm trong `MyDrive/Do_an_Nhom12` của tài khoản Drive đã kết nối. Kiểm tra trình duyệt có thêm hậu tố như `(1)` vào tên file hay không. |
+| Báo `NameError` khi chạy một ô | Chạy các ô phía trên theo thứ tự để tạo những biến mà ô đó sử dụng. |
+| Web vẫn hiện trang dự báo đơn giản | Chạy ô cuối, quay lại tab web và nhấn **Ctrl+F5**. |
+| Colab không mở tab web | Kiểm tra trình duyệt có chặn cửa sổ bật lên từ Colab hay không. |
 
-- **MAE:** Sai số tuyệt đối trung bình.
-- **RMSE:** Căn bậc hai của sai số bình phương trung bình.
+</details>
 
-Một số kết quả thực nghiệm:
+## Giao diện demo
 
-| Mô hình | Tập dữ liệu | MAE | RMSE |
-|---|---|---:|---:|
-| Baseline | Test | 16.02 | 24.77 |
-| LSTM | Test | 17.49 | 26.29 |
-| LSTM dự báo mức thay đổi | Test | 15.27 | 23.70 |
-| Linear Regression | Validation | 14.10 | 21.75 |
-| XGBoost | Validation | 13.93 | 21.59 |
+Dashboard cho phép chọn phương pháp, cảm biến và đoạn dữ liệu kiểm tra. **MAE và RMSE trên giao diện** được tính riêng cho đoạn đang xem. Bảng kết quả bên dưới sử dụng toàn bộ tập Test.
 
-*Lưu ý: Các kết quả trên thuộc những tập đánh giá khác nhau, cần đối chiếu cùng tập dữ liệu khi so sánh trực tiếp.*
+<!-- DÁN ẢNH DASHBOARD Ở ĐÂY -->
 
-## 5. Giao diện hệ thống
+## Quy trình dự báo
 
-Hệ thống cung cấp giao diện trực quan cho phép:
-
-- Lựa chọn phương pháp dự báo.
-- Lựa chọn cảm biến cần kiểm tra.
-- Chọn mốc bắt đầu dữ liệu.
-- Điều chỉnh số mốc hiển thị.
-- Xem biểu đồ lưu lượng thực tế và dự báo.
-- Theo dõi các chỉ số đánh giá mô hình.
-
-## 6. Cấu trúc dự án
-
-```text
-Nhom12/
-│
-├── notebooks/
-│   └── Du_bao_luu_luong.ipynb
-│
-├── PEMS08.npz
-│
-└── README.md
+```mermaid
+flowchart TD
+    A["PEMS08 · 17.856 mốc × 170 cảm biến"] --> B["Tạo cửa sổ 12 mốc và chia tập theo thời gian"]
+    B --> C["Mốc gần nhất · Linear Regression · XGBoost · Hai cách dùng LSTM"]
+    C --> D["Dự báo mốc 5 phút tiếp theo trên tập Test"]
+    D --> E["Tính MAE và RMSE toàn tập"]
+    D --> F["FastAPI trả dữ liệu theo bộ lọc"]
+    F --> G["Dashboard vẽ thực tế và dự báo"]
 ```
 
-## 7. Công nghệ sử dụng
+| Phương pháp | Cách dự báo |
+|---|---|
+| **Mốc gần nhất** | Dùng số xe vừa đo làm dự báo cho mốc kế tiếp. Đây là mốc so sánh. |
+| **Linear Regression** | Học một mô hình cho từng cảm biến từ 15 đặc trưng đầu vào. |
+| **XGBoost** | Dùng một mô hình cây tăng cường chung cho dữ liệu của các cảm biến. |
+| **LSTM trực tiếp** | Nhận chuỗi 12 mốc và dự báo lưu lượng tại mốc tiếp theo. |
+| **LSTM dự báo mức thay đổi** | Dự báo lưu lượng tăng hoặc giảm bao nhiêu rồi cộng mức thay đổi vào số xe vừa đo. |
 
-- Python
-- Google Colab
-- NumPy
-- Pandas
-- Scikit-learn
-- XGBoost
-- TensorFlow / Keras
-- Matplotlib
+Linear Regression và XGBoost dùng 15 đặc trưng gồm 12 giá trị lịch sử, trung bình, độ lệch chuẩn và chênh lệch giữa hai mốc cuối. Hai phương án LSTM dùng chuỗi đầu vào được chuẩn hóa bằng thông số tính từ tập Train.
 
-## 8. Hướng dẫn sử dụng
+## Kết quả trên tập kiểm tra
 
-1. Truy cập notebook `Du_bao_luu_luong.ipynb`.
-2. Mở notebook bằng Google Colab.
-3. Chuẩn bị bộ dữ liệu PEMS08.
-4. Thực hiện các bước tiền xử lý dữ liệu.
-5. Huấn luyện và đánh giá các mô hình.
-6. Chạy phần giao diện dự báo để kiểm tra kết quả.
+Kết quả từ ô tổng hợp trong notebook, tính trên cùng **2.679 mốc × 170 cảm biến**.
 
-## 9. Kết luận
+| Phương pháp | MAE (xe) ↓ | RMSE (xe) ↓ |
+|---|---:|---:|
+| **XGBoost** | **14,25** | **21,85** |
+| Linear Regression | 14,52 | 22,16 |
+| LSTM dự báo mức thay đổi | 15,27 | 23,70 |
+| Mốc gần nhất | 16,02 | 24,77 |
+| LSTM trực tiếp | 17,49 | 26,29 |
 
-Đề tài đã triển khai các phương pháp học máy và học sâu trong bài toán dự báo lưu lượng giao thông trên bộ dữ liệu PEMS08. Kết quả thực nghiệm cho thấy các mô hình có khả năng học và dự báo xu hướng lưu lượng giao thông từ dữ liệu lịch sử.
+**MAE** cho biết dự báo lệch trung bình bao nhiêu xe. **RMSE** nhạy hơn với những lần dự báo lệch lớn. Trên tập kiểm tra này, XGBoost đạt cả hai chỉ số thấp nhất, với MAE giảm khoảng **11%** so với phương pháp lấy mốc gần nhất.
 
-Thông qua việc so sánh các phương pháp, nhóm có cơ sở đánh giá ưu điểm và hạn chế của từng mô hình, đồng thời xây dựng giao diện hỗ trợ trực quan hóa kết quả dự báo.
+## Tệp trong dự án
 
----
-
-**NHÓM 12 – DỰ BÁO LƯU LƯỢNG GIAO THÔNG SỬ DỤNG HỌC MÁY**
+| Tệp | Vai trò |
+|---|---|
+| [`Du_bao_luu_luong.ipynb`](Du_bao_luu_luong.ipynb) | Tiền xử lý, huấn luyện, đánh giá, API FastAPI và giao diện dashboard. |
+| [`PEMS08 .npz`](PEMS08%20.npz) | Dữ liệu đầu vào. Notebook lấy kênh lưu lượng từ mảng `data`. |
+| `README.md` | Hướng dẫn tái lập kết quả và chạy demo. |
